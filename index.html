@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数値基数変換 ビット演算ビジュアル</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+<div class="max-w-4xl mx-auto p-4">
+  <h1 class="text-3xl font-bold text-center mb-2 text-cyan-400">数値基数変換 &amp; ビット演算ビジュアル</h1>
+  <p class="text-center text-gray-400 mb-6">2/8/10/16進数変換 · AND/OR/XOR/NOT · シフト · ビット反転</p>
+
+  <!-- Base converter -->
+  <div class="bg-gray-800 rounded-xl p-4 mb-4">
+    <h2 class="text-lg font-semibold text-cyan-300 mb-3">基数変換</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div>
+        <label for="inBin" class="block text-xs text-gray-400 mb-1">2進数 (Binary)</label>
+        <input id="inBin" type="text" value="11001010"
+          class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-green-300 font-mono focus:outline-none focus:border-cyan-400"
+          aria-label="2進数入力" placeholder="01010101">
+      </div>
+      <div>
+        <label for="inOct" class="block text-xs text-gray-400 mb-1">8進数 (Octal)</label>
+        <input id="inOct" type="text"
+          class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-yellow-300 font-mono focus:outline-none focus:border-cyan-400"
+          aria-label="8進数入力" placeholder="777">
+      </div>
+      <div>
+        <label for="inDec" class="block text-xs text-gray-400 mb-1">10進数 (Decimal)</label>
+        <input id="inDec" type="text"
+          class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-blue-300 font-mono focus:outline-none focus:border-cyan-400"
+          aria-label="10進数入力" placeholder="255">
+      </div>
+      <div>
+        <label for="inHex" class="block text-xs text-gray-400 mb-1">16進数 (Hex)</label>
+        <input id="inHex" type="text"
+          class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-pink-300 font-mono focus:outline-none focus:border-cyan-400"
+          aria-label="16進数入力" placeholder="FF">
+      </div>
+    </div>
+
+    <!-- Bit display for primary value -->
+    <div class="mt-4">
+      <p class="text-xs text-gray-400 mb-2">ビット列（クリックで反転）</p>
+      <div id="bitRow" class="flex flex-wrap gap-1" role="group" aria-label="ビット列"></div>
+    </div>
+  </div>
+
+  <!-- Bitwise ops -->
+  <div class="bg-gray-800 rounded-xl p-4 mb-4">
+    <h2 class="text-lg font-semibold text-cyan-300 mb-3">ビット演算</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-3">
+        <div>
+          <label for="opA" class="block text-xs text-gray-400 mb-1">オペランド A (10進数)</label>
+          <input id="opA" type="number" value="202" min="0" max="255"
+            class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-white font-mono focus:outline-none focus:border-cyan-400"
+            aria-label="オペランドA">
+        </div>
+        <div>
+          <label for="opB" class="block text-xs text-gray-400 mb-1">オペランド B (10進数)</label>
+          <input id="opB" type="number" value="85" min="0" max="255"
+            class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-2 text-white font-mono focus:outline-none focus:border-cyan-400"
+            aria-label="オペランドB">
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="op-btn bg-blue-700 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm" data-op="AND" aria-label="AND演算">AND</button>
+          <button class="op-btn bg-green-700 hover:bg-green-600 text-white px-3 py-1 rounded text-sm" data-op="OR" aria-label="OR演算">OR</button>
+          <button class="op-btn bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded text-sm" data-op="XOR" aria-label="XOR演算">XOR</button>
+          <button class="op-btn bg-red-700 hover:bg-red-600 text-white px-3 py-1 rounded text-sm" data-op="NOT" aria-label="NOT演算（Aのみ）">NOT A</button>
+          <button class="op-btn bg-yellow-700 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm" data-op="SHL" aria-label="左シフト">SHL &lt;&lt;1</button>
+          <button class="op-btn bg-orange-700 hover:bg-orange-600 text-white px-3 py-1 rounded text-sm" data-op="SHR" aria-label="右シフト">SHR &gt;&gt;1</button>
+          <button class="op-btn bg-teal-700 hover:bg-teal-600 text-white px-3 py-1 rounded text-sm" data-op="ROL" aria-label="左ローテーション">ROL</button>
+          <button class="op-btn bg-indigo-700 hover:bg-indigo-600 text-white px-3 py-1 rounded text-sm" data-op="ROR" aria-label="右ローテーション">ROR</button>
+        </div>
+      </div>
+
+      <div id="opResult" class="bg-gray-700 rounded-lg p-3 font-mono text-sm space-y-2">
+        <p class="text-gray-400">演算ボタンを押すと結果が表示されます</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arithmetic -->
+  <div class="bg-gray-800 rounded-xl p-4">
+    <h2 class="text-lg font-semibold text-cyan-300 mb-3">四則演算（8ビット符号なし）</h2>
+    <div class="flex flex-wrap gap-2 items-center">
+      <input id="arA" type="number" value="100" min="0" max="255"
+        class="bg-gray-700 border border-gray-600 rounded px-2 py-2 w-20 text-white font-mono focus:outline-none focus:border-cyan-400"
+        aria-label="計算A">
+      <select id="arOp" class="bg-gray-700 border border-gray-600 rounded px-2 py-2 text-white focus:outline-none focus:border-cyan-400" aria-label="演算子">
+        <option>+</option><option>-</option><option>×</option><option>÷</option>
+      </select>
+      <input id="arB" type="number" value="55" min="0" max="255"
+        class="bg-gray-700 border border-gray-600 rounded px-2 py-2 w-20 text-white font-mono focus:outline-none focus:border-cyan-400"
+        aria-label="計算B">
+      <button id="arCalc" class="bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded text-sm" aria-label="四則演算を計算">=</button>
+      <div id="arResult" class="text-cyan-300 font-mono font-bold text-lg"></div>
+    </div>
+    <div id="arBits" class="mt-3 space-y-1 font-mono text-sm"></div>
+  </div>
+</div>
+
+<script>
+let primaryValue = 0xCA; // 202
+
+function toBin8(n) {
+  return (n & 0xFF).toString(2).padStart(8, '0');
+}
+function toHex2(n) {
+  return (n & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+}
+
+function renderBitRow(val) {
+  const container = document.getElementById('bitRow');
+  container.innerHTML = '';
+  const bin = toBin8(val);
+  bin.split('').forEach((bit, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'w-9 h-9 rounded font-mono font-bold text-sm border-2 transition-colors ' +
+      (bit === '1'
+        ? 'bg-cyan-500 border-cyan-300 text-white hover:bg-cyan-400'
+        : 'bg-gray-700 border-gray-600 text-gray-400 hover:bg-gray-600');
+    btn.textContent = bit;
+    btn.setAttribute('aria-label', 'ビット' + (7 - i) + (bit === '1' ? '(1)' : '(0)') + 'クリックで反転');
+    btn.addEventListener('click', () => {
+      const mask = 1 << (7 - i);
+      primaryValue ^= mask;
+      primaryValue &= 0xFF;
+      updateFromValue(primaryValue);
+    });
+    container.appendChild(btn);
+  });
+
+  // nibble separator
+  const sep = document.createElement('span');
+  sep.className = 'text-gray-500 self-center px-1';
+  sep.textContent = '|';
+  container.insertBefore(sep, container.children[4]);
+}
+
+function updateFromValue(val) {
+  primaryValue = val & 0xFF;
+  const bin = toBin8(primaryValue);
+  document.getElementById('inBin').value = bin;
+  document.getElementById('inOct').value = primaryValue.toString(8);
+  document.getElementById('inDec').value = primaryValue.toString(10);
+  document.getElementById('inHex').value = primaryValue.toString(16).toUpperCase();
+  renderBitRow(primaryValue);
+}
+
+function parseBase(str, base) {
+  const n = parseInt(str.trim(), base);
+  return isNaN(n) ? null : n & 0xFF;
+}
+
+document.getElementById('inBin').addEventListener('input', e => {
+  const v = parseBase(e.target.value, 2);
+  if (v !== null) updateFromValue(v);
+});
+document.getElementById('inOct').addEventListener('input', e => {
+  const v = parseBase(e.target.value, 8);
+  if (v !== null) updateFromValue(v);
+});
+document.getElementById('inDec').addEventListener('input', e => {
+  const v = parseBase(e.target.value, 10);
+  if (v !== null) updateFromValue(v);
+});
+document.getElementById('inHex').addEventListener('input', e => {
+  const v = parseBase(e.target.value, 16);
+  if (v !== null) updateFromValue(v);
+});
+
+function renderOpResult(label, a, b, result, op) {
+  const el = document.getElementById('opResult');
+  el.innerHTML = '';
+
+  const rows = [
+    { name: 'A', val: a, color: 'text-blue-300' },
+    ...(b !== null ? [{ name: 'B', val: b, color: 'text-green-300' }] : []),
+    { name: op + ' 結果', val: result, color: 'text-yellow-300' },
+  ];
+
+  rows.forEach(r => {
+    const line = document.createElement('div');
+    line.className = 'flex gap-3 items-center';
+    const lbl = document.createElement('span');
+    lbl.className = 'text-gray-400 w-16 text-xs';
+    lbl.textContent = r.name;
+    const bits = document.createElement('span');
+    bits.className = r.color;
+    bits.textContent = toBin8(r.val);
+    const dv = document.createElement('span');
+    dv.className = 'text-gray-500 text-xs';
+    dv.textContent = r.val + ' (0x' + toHex2(r.val) + ')';
+    line.appendChild(lbl);
+    line.appendChild(bits);
+    line.appendChild(dv);
+    el.appendChild(line);
+  });
+}
+
+document.querySelectorAll('.op-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const a = parseInt(document.getElementById('opA').value) & 0xFF;
+    const b = parseInt(document.getElementById('opB').value) & 0xFF;
+    const op = btn.dataset.op;
+    let result;
+    if (op === 'AND') result = (a & b) & 0xFF;
+    else if (op === 'OR') result = (a | b) & 0xFF;
+    else if (op === 'XOR') result = (a ^ b) & 0xFF;
+    else if (op === 'NOT') result = (~a) & 0xFF;
+    else if (op === 'SHL') result = (a << 1) & 0xFF;
+    else if (op === 'SHR') result = (a >>> 1) & 0xFF;
+    else if (op === 'ROL') result = ((a << 1) | (a >>> 7)) & 0xFF;
+    else if (op === 'ROR') result = ((a >>> 1) | ((a & 1) << 7)) & 0xFF;
+    renderOpResult(op, a, op === 'NOT' || op === 'SHL' || op === 'SHR' || op === 'ROL' || op === 'ROR' ? null : b, result, op);
+  });
+});
+
+document.getElementById('arCalc').addEventListener('click', () => {
+  const a = parseInt(document.getElementById('arA').value) || 0;
+  const b = parseInt(document.getElementById('arB').value) || 0;
+  const op = document.getElementById('arOp').value;
+  let result;
+  if (op === '+') result = a + b;
+  else if (op === '-') result = a - b;
+  else if (op === '×') result = a * b;
+  else if (op === '÷') result = b !== 0 ? Math.floor(a / b) : NaN;
+
+  const el = document.getElementById('arResult');
+  const bitsEl = document.getElementById('arBits');
+
+  if (isNaN(result)) {
+    el.textContent = 'Error (÷0)';
+    bitsEl.innerHTML = '';
+    return;
+  }
+
+  el.textContent = result;
+  bitsEl.innerHTML = '';
+
+  const rows = [
+    { l: 'A      ', v: a, c: 'text-blue-300' },
+    { l: 'B      ', v: b, c: 'text-green-300' },
+    { l: op + ' 結果  ', v: result & 0xFF, c: 'text-yellow-300' },
+  ];
+  if (result > 255 || result < 0) {
+    const overflow = document.createElement('p');
+    overflow.className = 'text-red-400 text-xs';
+    overflow.textContent = '※ オーバーフロー: 完全な結果 = ' + result + ' (8ビット表示は下位8ビット)';
+    bitsEl.appendChild(overflow);
+  }
+  rows.forEach(r => {
+    const line = document.createElement('div');
+    line.className = 'flex gap-3';
+    const lbl = document.createElement('span');
+    lbl.className = 'text-gray-400 w-20';
+    lbl.textContent = r.l;
+    const bits = document.createElement('span');
+    bits.className = r.c;
+    bits.textContent = toBin8(r.v);
+    const dv = document.createElement('span');
+    dv.className = 'text-gray-500 text-xs self-center';
+    dv.textContent = '= ' + (r.v & 0xFF);
+    line.appendChild(lbl);
+    line.appendChild(bits);
+    line.appendChild(dv);
+    bitsEl.appendChild(line);
+  });
+});
+
+updateFromValue(primaryValue);
+</script>
+</body>
+</html>
